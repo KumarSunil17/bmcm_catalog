@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES, CATEGORY_COUNTS, PRODUCTS } from '../lib/menu';
 
 const catById = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
@@ -30,6 +30,8 @@ export default function Menu() {
   const [cat, setCat] = useState('all');
   const [diet, setDiet] = useState('all');
   const toolbarRef = useRef(null);
+  const resultsRef = useRef(null);
+  const firstRender = useRef(true);
 
   const list = useMemo(() => {
     const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -57,13 +59,23 @@ export default function Menu() {
     [list]
   );
 
+  // Scroll to the first product shown whenever the category changes.
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    const results = resultsRef.current;
+    const toolbar = toolbarRef.current;
+    if (!results || !toolbar) return;
+    const topbar = document.querySelector('.topbar');
+    const stickyOffset = (topbar ? topbar.offsetHeight : 57) + toolbar.offsetHeight + 12;
+    const top = results.getBoundingClientRect().top + window.scrollY - stickyOffset;
+    window.scrollTo({ top: Math.max(top, 0), behavior: 'smooth' });
+  }, [cat]);
+
   function pickCat(id) {
     setCat(id);
-    const el = toolbarRef.current;
-    if (el) {
-      const top = el.getBoundingClientRect().top + window.scrollY - 70;
-      if (window.scrollY > top) window.scrollTo({ top, behavior: 'smooth' });
-    }
   }
 
   function reset() {
@@ -126,6 +138,7 @@ export default function Menu() {
             : `Showing ${list.length} of ${PRODUCTS.length} dishes`}
         </p>
 
+        <div ref={resultsRef}>
         {sections.map(({ c, items, groups }) => (
           <section className="category" id={`cat-${c.id}`} key={c.id}>
             <div className="cat-head">
@@ -159,6 +172,7 @@ export default function Menu() {
             ))}
           </section>
         ))}
+        </div>
 
         {list.length === 0 && (
           <div className="empty">

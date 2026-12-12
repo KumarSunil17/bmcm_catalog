@@ -1,0 +1,6 @@
+.DS_Store
+.vercel
+node_modules
+.claude/
+# Source catalog PDFs (large; the site uses the transcribed data in data.js)
+Catelogs/

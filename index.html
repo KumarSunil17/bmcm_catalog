@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bade Miyan Chote Miyan – Catering, Hotel &amp; Event | Menu Catalog</title>
+  <meta name="description" content="Bade Miyan Chote Miyan – delighting people with exquisite Indian, Chinese and Tandoor cuisines since 2016. Browse our full menu catalog.">
+  <meta name="theme-color" content="#121212">
+  <meta property="og:title" content="Bade Miyan Chote Miyan – Menu Catalog">
+  <meta property="og:description" content="Indian | Chinese | Tandoor. Catering, Hotel &amp; Event since 2016.">
+  <meta property="og:image" content="assets/img/logo.png">
+  <link rel="icon" type="image/png" href="assets/img/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Bade Miyan Chote Miyan home">
+      <img src="assets/img/logo.png" alt="" width="40" height="40">
+      <span>Bade Miyan Chote Miyan</span>
+    </a>
+    <nav>
+      <a href="#menu">Menu</a>
+      <a href="#contact">Contact</a>
+      <a class="btn btn-small" href="tel:+917504655691">Call now</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-inner">
+        <img class="hero-logo" src="assets/img/logo.png" alt="Bade Miyan Chote Miyan – Catering, Hotel, Event – since 2016" width="150" height="150">
+        <p class="eyebrow">Catering · Hotel · Event · Since 2016</p>
+        <h1>Bade Miyan <span>Chote Miyan</span></h1>
+        <p class="odia" lang="or">ବଡେମିଆ ଛୋଟେମିଆ</p>
+        <p class="tagline">Delighting people with exquisite cuisines since 2016</p>
+        <p class="cuisines"><span>Indian</span><span>Chinese</span><span>Tandoor</span></p>
+        <div class="hero-cta">
+          <a class="btn" href="#menu">Explore the menu</a>
+          <a class="btn btn-ghost" href="#contact">Contact us</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="menu" class="menu">
+      <div class="container">
+        <h2 class="section-title">Our Menu</h2>
+        <p class="section-sub">Browse every dish from our catalog. Search by name or filter by category.</p>
+
+        <div class="toolbar" id="toolbar">
+          <div class="toolbar-row">
+            <label class="search">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-4.2-4.2"/></svg>
+              <input id="search" type="search" placeholder="Search dishes, e.g. paneer tikka, biryani…" autocomplete="off" aria-label="Search the menu">
+            </label>
+            <div class="diet" role="group" aria-label="Diet filter">
+              <button type="button" class="diet-btn active" data-diet="all">All</button>
+              <button type="button" class="diet-btn" data-diet="veg"><i class="dot veg"></i>Veg</button>
+              <button type="button" class="diet-btn" data-diet="nonveg"><i class="dot nonveg"></i>Non-Veg</button>
+            </div>
+          </div>
+          <div class="chips" id="chips" role="group" aria-label="Categories"></div>
+        </div>
+
+        <p class="result-count" id="count" aria-live="polite"></p>
+        <div id="results"></div>
+        <div class="empty" id="empty" hidden>
+          <p>No dishes match your search.</p>
+          <button type="button" class="btn btn-small" id="reset">Clear filters</button>
+        </div>
+        <p class="fineprint">Prices are in Indian Rupees (₹) as per our current catalog and may change. Please call us to confirm prices and for bulk or event orders.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact" class="footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img src="assets/img/logo.png" alt="" width="56" height="56">
+          <strong>Bade Miyan Chote Miyan</strong>
+        </div>
+        <p>Catering · Hotel · Event<br>Indian | Chinese | Tandoor<br>Delighting people with exquisite cuisines since 2016.</p>
+      </div>
+      <div>
+        <h3>Contact us</h3>
+        <ul class="contact-list">
+          <li><a href="tel:+917504655691"><span aria-hidden="true">📞</span> +91 7504655691</a></li>
+          <li><a href="tel:+918984379497"><span aria-hidden="true">📞</span> +91 8984379497</a></li>
+        </ul>
+        <p class="muted">Call us for bookings, catering and event enquiries.</p>
+      </div>
+      <div>
+        <h3>Quick links</h3>
+        <ul class="links">
+          <li><a href="#menu">Full menu</a></li>
+          <li><a href="#top">Back to top</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="copyright">© <span id="year"></span> Bade Miyan Chote Miyan. All rights reserved.</div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,6 +1,10 @@
 .DS_Store
 .vercel
-node_modules
 .claude/
-# Source catalog PDFs (large; the site uses the transcribed data in data.js)
+node_modules
+.next
+out
+next-env.d.ts
+*.tsbuildinfo
+# Source catalog PDFs (large; the site uses the transcribed data in lib/data.js)
 Catelogs/

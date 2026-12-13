@@ -2,8 +2,7 @@
 import Menu from '../components/Menu';
 
 const PHONES = [
-  { tel: '+917504655691', label: '+91 7504655691' },
-  { tel: '+918984379497', label: '+91 8984379497' }
+  { tel: '+919040082322', label: '+91 9040082322' }
 ];
 
 export default function Home() {

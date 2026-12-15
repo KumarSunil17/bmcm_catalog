@@ -56,8 +56,8 @@ h1, h2, h3, h4, h5 { margin: 0; font-family: var(--font-oswald), var(--font-popp
 .hero {
   position: relative; text-align: center; padding: 64px 20px 72px;
   background:
-    radial-gradient(900px 420px at 50% -10%, rgba(255, 184, 0, .26), transparent 70%),
-    radial-gradient(600px 300px at 90% 100%, rgba(214, 45, 32, .16), transparent 70%),
+    radial-gradient(900px 420px at 50% -10%, rgba(255, 184, 0, .20), transparent 70%),
+    radial-gradient(600px 300px at 90% 100%, rgba(214, 45, 32, .12), transparent 70%),
     var(--bg);
   border-bottom: 1px solid var(--line);
 }
@@ -171,19 +171,18 @@ h1, h2, h3, h4, h5 { margin: 0; font-family: var(--font-oswald), var(--font-popp
   .diet-btn { flex: 1; justify-content: center; }
   .cat-head h3 { font-size: 1.4rem; }
 }
-/* Catalog motion: short, local feedback without changing the layout. */
-.hero h1 span { text-shadow: 0 0 32px rgba(255, 184, 0, .2); }
-.hero-logo { filter: drop-shadow(0 10px 28px rgba(0, 0, 0, .6)) drop-shadow(0 0 18px rgba(255, 184, 0, .16)); }
-.btn { transition: transform .15s ease, background .15s ease, border-color .15s ease, box-shadow .18s ease; }
-.hero-cta .btn:not(.btn-ghost) { box-shadow: 0 4px 20px rgba(255, 184, 0, .17); }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
+}
+
+/* Feedback for menu controls only; the hero keeps its original design. */
 .search { transition: border-color .18s ease, box-shadow .18s ease; }
 .search:focus-within { box-shadow: 0 0 0 3px rgba(255, 184, 0, .16); }
 .diet-btn, .chip { transition: background .15s ease, color .15s ease, border-color .15s ease, transform .15s ease; }
-.btn:active, .chip:active, .diet-btn:active { transform: scale(.97); }
-:where(a, button):focus-visible { outline: 2px solid #ffdc82; outline-offset: 3px; }
-.chip:focus-visible, .diet-btn:focus-visible { outline-color: #fff0c9; outline-offset: -3px; }
+.chip:active, .diet-btn:active { transform: scale(.97); }
+.chip:focus-visible, .diet-btn:focus-visible { outline: 2px solid #fff0c9; outline-offset: -3px; }
 .chip.active:focus-visible, .diet-btn.active:focus-visible { outline-color: #1a1200; }
-
 .card { transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease; }
 .card:hover { border-color: var(--line); transform: none; }
 @media (hover: hover) and (pointer: fine) {
@@ -192,66 +191,8 @@ h1, h2, h3, h4, h5 { margin: 0; font-family: var(--font-oswald), var(--font-popp
     transform: translateY(-2px);
     box-shadow: 0 6px 16px rgba(0, 0, 0, .22);
   }
-  .hero-cta .btn:not(.btn-ghost):hover { box-shadow: 0 6px 24px rgba(255, 184, 0, .29); }
   .diet-btn:not(.active):hover { background: var(--line); color: var(--text); }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .hero-logo, .hero h1, .hero-cta { animation: hero-arrive .42s cubic-bezier(.22, 1, .36, 1) both; }
-  .hero h1 { animation-delay: .04s; }
-  .hero-cta { animation-delay: .08s; }
-  @keyframes hero-arrive {
-    from { opacity: .68; transform: translateY(7px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  * { transition: none !important; }
-  .btn:hover, .btn:active, .chip:active, .diet-btn:active, .card:hover { transform: none; }
-}
-
-/* Featured dishes use existing catalog photography. */
-.hero { background: radial-gradient(680px 510px at 18% 20%, #443017, transparent 85%), radial-gradient(530px 440px at 89% 77%, #542015, transparent 88%), #19130f; }
-.hero-inner { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(28px, 5vw, 70px); }
-.hero-copy { text-align: left; }
-.hero-copy .hero-logo { width: 104px; height: 104px; margin-inline: 0; }
-.hero-copy .tagline { margin-inline: 0; }
-.hero-copy .cuisines, .hero-copy .hero-cta { justify-content: flex-start; }
-.showcase { min-width: 0; text-align: left; }
-.showcase-stage { aspect-ratio: 5 / 4; position: relative; overflow: hidden; isolation: isolate; border-radius: 26px 26px 10px 10px; background: #2e1e13; border: 1px solid #a76529; box-shadow: 0 16px 44px #0b05098c, 0 0 32px #ff9d0029; }
-.showcase-frame { position: absolute; inset: 0; opacity: 0; transition: opacity .5s ease; pointer-events: none; }
-.showcase-frame.is-current { opacity: 1; z-index: 1; }
-.showcase-frame img { width: 100%; height: 100%; object-fit: cover; }
-.showcase-frame::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, #170b04 2%, #190e07bf 29%, transparent 71%); }
-.showcase-caption { position: absolute; z-index: 1; inset: auto 7% 9%; text-shadow: 0 2px 12px #180a04; }
-.showcase-kicker { color: #ffce72; font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .19em; }
-.showcase-caption h2 { color: #fff7e7; font-size: clamp(2.2rem, 5vw, 4rem); line-height: 1.05; text-transform: uppercase; }
-.showcase-caption p { margin: 4px 0 0; color: #fff2da; font-size: .9rem; }
-.showcase-count { position: absolute; z-index: 2; top: 14px; right: 14px; color: #fff3de; background: #251407eb; border: 1px solid #f6bd745e; padding: 5px 10px; border-radius: 999px; font-size: .75rem; font-variant-numeric: tabular-nums; }
-.showcase-controls { display: flex; align-items: center; justify-content: center; gap: 6px; padding-top: 10px; }
-.showcase-controls button { font: inherit; color: #ffdd9b; background: #362313; border: 1px solid #a76529; cursor: pointer; border-radius: 999px; min-height: 44px; transition: background .18s ease, transform .18s ease; }
-.showcase-controls button:active { transform: scale(.92); }
-.showcase-controls button:hover { background: #684019; }
-.showcase-controls .showcase-arrow { width: 44px; font-size: 1.45rem; }
-.showcase-controls .showcase-play { padding-inline: 12px; margin-left: 4px; font-size: .75rem; min-width: 64px; }
-.showcase-dots { display: flex; align-items: center; }
-.showcase-controls .showcase-dot { display: grid; place-items: center; min-width: 38px; background: transparent; border: 0; }
-.showcase-dot::after { content: ''; width: 8px; height: 8px; border: 1px solid #ffe0a6; border-radius: 999px; transition: width .25s ease, background .25s ease; }
-.showcase-dot[aria-pressed="true"]::after { width: 22px; background: var(--gold); border-color: var(--gold); }
-@media (prefers-reduced-motion: no-preference) {
-  .showcase-frame.is-current img { animation: showcase-zoom .8s cubic-bezier(.22, 1, .36, 1) both; }
-  .showcase-frame.is-current .showcase-caption { animation: showcase-arrive .45s ease-out both; }
-  @keyframes showcase-zoom { from { transform: scale(1.07); } to { transform: scale(1); } }
-  @keyframes showcase-arrive { from { opacity: .15; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
-}
-@media (max-width: 760px) {
-  .hero-inner { grid-template-columns: minmax(0, 1fr); gap: 25px; }
-  .hero-copy { text-align: center; }
-  .hero-copy .hero-logo, .hero-copy .tagline { margin-inline: auto; }
-  .hero-copy .cuisines, .hero-copy .hero-cta { justify-content: center; }
-  .showcase { width: min(100%, 440px); margin-inline: auto; }
-  .showcase-stage { aspect-ratio: 4 / 3; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .showcase-controls button:active { transform: none; }
+  .menu .btn:hover, .menu .btn:active, .chip:active, .diet-btn:active, .card:hover { transform: none; }
 }

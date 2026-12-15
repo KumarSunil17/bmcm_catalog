@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES, CATEGORY_COUNTS, PRODUCTS } from '../lib/menu';
 
-const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motionPreference = () => window.matchMedia('(prefers-reduced-motion: reduce)');
 
 const catById = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
 
@@ -34,7 +34,7 @@ export default function Menu() {
   const toolbarRef = useRef(null);
   const resultsRef = useRef(null);
   const previousCategory = useRef(cat);
-  const previousFilters = useRef({ cat, diet });
+  const previousFilters = useRef({ q, cat, diet });
   const countRef = useRef(null);
 
   const list = useMemo(() => {
@@ -73,23 +73,64 @@ export default function Menu() {
     const topbar = document.querySelector('.topbar');
     const stickyOffset = (topbar ? topbar.offsetHeight : 57) + toolbar.offsetHeight + 12;
     const top = results.getBoundingClientRect().top + window.scrollY - stickyOffset;
-    window.scrollTo({ top: Math.max(top, 0), behavior: reduceMotion() ? 'instant' : 'smooth' });
+    window.scrollTo({ top: Math.max(top, 0), behavior: motionPreference().matches ? 'instant' : 'smooth' });
   }, [cat]);
 
+  // Reveal every result once per filter change, when it actually enters the viewport.
   useEffect(() => {
     const previous = previousFilters.current;
-    previousFilters.current = { cat, diet };
-    if ((previous.cat === cat && previous.diet === diet) || reduceMotion()) return;
+    previousFilters.current = { q, cat, diet };
+    if (previous.q === q && previous.cat === cat && previous.diet === diet) return;
+    const preference = motionPreference();
+    if (preference.matches || !resultsRef.current) return;
 
-    const results = resultsRef.current;
-    const cards = Array.from(results?.querySelectorAll('.card') ?? []).slice(0, 8);
-    const targets = [countRef.current, results?.querySelector('.cat-head'), ...cards].filter(Boolean);
-    const animations = targets.flatMap((target, i) => target.animate ? [target.animate(
-      [{ opacity: .35, translate: '0 9px' }, { opacity: 1, translate: '0 0' }],
-      { duration: 270, delay: Math.min(i * 22, 154), easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'backwards' }
-    )] : []);
-    return () => animations.forEach((animation) => animation.cancel());
-  }, [cat, diet]);
+    const animations = new Set();
+    let observer;
+    function reveal(target, delay = 0) {
+      if (!target?.animate || preference.matches) return;
+      const animation = target.animate(
+        [{ opacity: .3, translate: '0 10px' }, { opacity: 1, translate: '0 0' }],
+        { duration: 300, delay, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'backwards' }
+      );
+      animations.add(animation);
+      animation.onfinish = () => animations.delete(animation);
+    }
+
+    function start() {
+      reveal(countRef.current);
+      const targets = resultsRef.current?.querySelectorAll('.cat-head, .card') ?? [];
+      if (!('IntersectionObserver' in window)) {
+        targets.forEach((target) => reveal(target));
+        return;
+      }
+      observer = new IntersectionObserver((entries) => {
+        let stagger = 0;
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          observer.unobserve(entry.target);
+          reveal(entry.target, Math.min(stagger++ * 24, 96));
+        }
+      }, { threshold: .15 });
+      targets.forEach((target) => observer.observe(target));
+    }
+
+    // Let typing settle before restarting the reveal; clicks respond immediately.
+    let timer;
+    if (previous.cat === cat && previous.diet === diet) timer = window.setTimeout(start, 140);
+    else start();
+
+    function stop() {
+      window.clearTimeout(timer);
+      observer?.disconnect();
+      animations.forEach((animation) => animation.cancel());
+      animations.clear();
+    }
+    preference.addEventListener('change', stop);
+    return () => {
+      preference.removeEventListener('change', stop);
+      stop();
+    };
+  }, [q, cat, diet]);
 
   function pickCat(id) {
     setCat(id);
@@ -140,7 +181,7 @@ export default function Menu() {
                 aria-pressed={cat === c.id}
                 onClick={(e) => {
                   pickCat(c.id);
-                  e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduceMotion() ? 'instant' : 'smooth' });
+                  e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: motionPreference().matches ? 'instant' : 'smooth' });
                 }}
               >
                 <span aria-hidden="true">{c.icon}</span> {c.name} <small>{CATEGORY_COUNTS[c.id]}</small>

@@ -7,8 +7,8 @@
   --muted: #a9a49a;
   --gold: #ffb800;
   --gold-2: #ff9d00;
-  --veg: #1fa24a;
-  --nonveg: #d62d20;
+  --veg: #087331;
+  --nonveg: #903f1e;
   --radius: 14px;
 }
 * { box-sizing: border-box; }
@@ -138,11 +138,10 @@ h1, h2, h3, h4, h5 { margin: 0; font-family: var(--font-oswald), var(--font-popp
 .price.multi span { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
 .price.multi small { font-family: var(--font-poppins), sans-serif; font-weight: 400; color: var(--muted); font-size: .66rem; text-transform: uppercase; letter-spacing: .08em; }
 
-.dot { display: inline-block; flex: none; width: 14px; height: 14px; border: 2px solid; border-radius: 3px; position: relative; margin-top: 3px; }
-.dot::after { content: ''; position: absolute; inset: 2px; border-radius: 50%; background: currentColor; }
-.dot.veg { color: var(--veg); }
-.dot.nonveg { color: var(--nonveg); }
-.diet-btn .dot { margin-top: 0; width: 12px; height: 12px; }
+.diet-mark { display: block; flex: none; width: 16px; height: 16px; margin-top: 2px; }
+.diet-mark.veg { color: var(--veg); }
+.diet-mark.nonveg { color: var(--nonveg); }
+.diet-btn .diet-mark { margin-top: 0; width: 14px; height: 14px; }
 
 .empty { text-align: center; padding: 50px 0; color: var(--muted); }
 .fineprint { margin-top: 30px; color: var(--muted); font-size: .8rem; text-align: center; }
@@ -174,4 +173,25 @@ h1, h2, h3, h4, h5 { margin: 0; font-family: var(--font-oswald), var(--font-popp
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { transition: none !important; }
+}
+
+/* Feedback for menu controls only; the hero keeps its original design. */
+.search { transition: border-color .18s ease, box-shadow .18s ease; }
+.search:focus-within { box-shadow: 0 0 0 3px rgba(255, 184, 0, .16); }
+.diet-btn, .chip { transition: background .15s ease, color .15s ease, border-color .15s ease, transform .15s ease; }
+.chip:active, .diet-btn:active { transform: scale(.97); }
+.chip:focus-visible, .diet-btn:focus-visible { outline: 2px solid #fff0c9; outline-offset: -3px; }
+.chip.active:focus-visible, .diet-btn.active:focus-visible { outline-color: #1a1200; }
+.card { transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease; }
+.card:hover { border-color: var(--line); transform: none; }
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    border-color: rgba(255, 184, 0, .55);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .22);
+  }
+  .diet-btn:not(.active):hover { background: var(--line); color: var(--text); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu .btn:hover, .menu .btn:active, .chip:active, .diet-btn:active, .card:hover { transform: none; }
 }

@@ -3,11 +3,25 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES, CATEGORY_COUNTS, PRODUCTS } from '../lib/menu';
 
+const motionPreference = () => window.matchMedia('(prefers-reduced-motion: reduce)');
+
 const catById = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
 
-function Dot({ veg }) {
+function DietMark({ veg, decorative = false }) {
   if (veg === null) return null;
-  return <i className={`dot ${veg ? 'veg' : 'nonveg'}`} title={veg ? 'Vegetarian' : 'Non-vegetarian'} />;
+  return (
+    <svg
+      className={`diet-mark ${veg ? 'veg' : 'nonveg'}`}
+      viewBox="0 0 16 16"
+      role={decorative ? undefined : 'img'}
+      aria-label={decorative ? undefined : veg ? 'Vegetarian' : 'Non-vegetarian'}
+      aria-hidden={decorative ? true : undefined}
+      focusable="false"
+    >
+      <rect x="1" y="1" width="14" height="14" fill="#fffaf0" stroke="currentColor" strokeWidth="2" />
+      {veg ? <circle cx="8" cy="8" r="4" fill="currentColor" /> : <path d="M8 3.6 12.4 11.2H3.6Z" fill="currentColor" />}
+    </svg>
+  );
 }
 
 function Price({ p }) {
@@ -31,7 +45,9 @@ export default function Menu() {
   const [diet, setDiet] = useState('all');
   const toolbarRef = useRef(null);
   const resultsRef = useRef(null);
-  const firstRender = useRef(true);
+  const previousCategory = useRef(cat);
+  const previousFilters = useRef({ q, cat, diet });
+  const countRef = useRef(null);
 
   const list = useMemo(() => {
     const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -61,18 +77,72 @@ export default function Menu() {
 
   // Scroll to the first product shown whenever the category changes.
   useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
+    if (previousCategory.current === cat) return;
+    previousCategory.current = cat;
     const results = resultsRef.current;
     const toolbar = toolbarRef.current;
     if (!results || !toolbar) return;
     const topbar = document.querySelector('.topbar');
     const stickyOffset = (topbar ? topbar.offsetHeight : 57) + toolbar.offsetHeight + 12;
     const top = results.getBoundingClientRect().top + window.scrollY - stickyOffset;
-    window.scrollTo({ top: Math.max(top, 0), behavior: 'smooth' });
+    window.scrollTo({ top: Math.max(top, 0), behavior: motionPreference().matches ? 'instant' : 'smooth' });
   }, [cat]);
+
+  // Reveal every result once per filter change, when it actually enters the viewport.
+  useEffect(() => {
+    const previous = previousFilters.current;
+    previousFilters.current = { q, cat, diet };
+    if (previous.q === q && previous.cat === cat && previous.diet === diet) return;
+    const preference = motionPreference();
+    if (preference.matches || !resultsRef.current) return;
+
+    const animations = new Set();
+    let observer;
+    function reveal(target, delay = 0) {
+      if (!target?.animate || preference.matches) return;
+      const animation = target.animate(
+        [{ opacity: .3, translate: '0 10px' }, { opacity: 1, translate: '0 0' }],
+        { duration: 300, delay, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'backwards' }
+      );
+      animations.add(animation);
+      animation.onfinish = () => animations.delete(animation);
+    }
+
+    function start() {
+      reveal(countRef.current);
+      const targets = resultsRef.current?.querySelectorAll('.cat-head, .card') ?? [];
+      if (!('IntersectionObserver' in window)) {
+        targets.forEach((target) => reveal(target));
+        return;
+      }
+      observer = new IntersectionObserver((entries) => {
+        let stagger = 0;
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          observer.unobserve(entry.target);
+          reveal(entry.target, Math.min(stagger++ * 24, 96));
+        }
+      }, { threshold: .15 });
+      targets.forEach((target) => observer.observe(target));
+    }
+
+    // Let typing settle before restarting the reveal; clicks respond immediately.
+    let timer;
+    if (previous.cat === cat && previous.diet === diet) timer = window.setTimeout(start, 140);
+    else start();
+
+    function stop() {
+      window.clearTimeout(timer);
+      observer?.disconnect();
+      animations.forEach((animation) => animation.cancel());
+      animations.clear();
+    }
+    preference.addEventListener('change', stop);
+    return () => {
+      preference.removeEventListener('change', stop);
+      stop();
+    };
+  }, [q, cat, diet]);
 
   function pickCat(id) {
     setCat(id);
@@ -106,9 +176,9 @@ export default function Menu() {
               />
             </label>
             <div className="diet" role="group" aria-label="Diet filter">
-              <button type="button" className={`diet-btn${diet === 'all' ? ' active' : ''}`} onClick={() => setDiet('all')}>All</button>
-              <button type="button" className={`diet-btn${diet === 'veg' ? ' active' : ''}`} onClick={() => setDiet('veg')}><i className="dot veg" />Veg</button>
-              <button type="button" className={`diet-btn${diet === 'nonveg' ? ' active' : ''}`} onClick={() => setDiet('nonveg')}><i className="dot nonveg" />Non-Veg</button>
+              <button type="button" className={`diet-btn${diet === 'all' ? ' active' : ''}`} aria-pressed={diet === 'all'} onClick={() => setDiet('all')}>All</button>
+              <button type="button" className={`diet-btn${diet === 'veg' ? ' active' : ''}`} aria-pressed={diet === 'veg'} onClick={() => setDiet('veg')}><DietMark veg decorative />Veg</button>
+              <button type="button" className={`diet-btn${diet === 'nonveg' ? ' active' : ''}`} aria-pressed={diet === 'nonveg'} onClick={() => setDiet('nonveg')}><DietMark veg={false} decorative />Non-Veg</button>
             </div>
           </div>
           <div className="chips" role="group" aria-label="Categories">
@@ -123,7 +193,7 @@ export default function Menu() {
                 aria-pressed={cat === c.id}
                 onClick={(e) => {
                   pickCat(c.id);
-                  e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+                  e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: motionPreference().matches ? 'instant' : 'smooth' });
                 }}
               >
                 <span aria-hidden="true">{c.icon}</span> {c.name} <small>{CATEGORY_COUNTS[c.id]}</small>
@@ -132,7 +202,7 @@ export default function Menu() {
           </div>
         </div>
 
-        <p className="result-count" aria-live="polite">
+        <p className="result-count" ref={countRef} aria-live="polite">
           {list.length === PRODUCTS.length
             ? `Showing all ${PRODUCTS.length} dishes`
             : `Showing ${list.length} of ${PRODUCTS.length} dishes`}
@@ -158,7 +228,7 @@ export default function Menu() {
                   {g.items.map((p) => (
                     <article className="card" key={p.id}>
                       <div className="card-main">
-                        <Dot veg={p.veg} />
+                        <DietMark veg={p.veg} />
                         <div>
                           <h4>{p.name}</h4>
                           {p.unit && <p className="unit">{p.unit}</p>}

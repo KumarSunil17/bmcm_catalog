@@ -7,8 +7,8 @@
   --muted: #a9a49a;
   --gold: #ffb800;
   --gold-2: #ff9d00;
-  --veg: #1fa24a;
-  --nonveg: #d62d20;
+  --veg: #087331;
+  --nonveg: #903f1e;
   --radius: 14px;
 }
 * { box-sizing: border-box; }
@@ -138,11 +138,11 @@ h1, h2, h3, h4, h5 { margin: 0; font-family: var(--font-oswald), var(--font-popp
 .price.multi span { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
 .price.multi small { font-family: var(--font-poppins), sans-serif; font-weight: 400; color: var(--muted); font-size: .66rem; text-transform: uppercase; letter-spacing: .08em; }
 
-.dot { display: inline-block; flex: none; width: 14px; height: 14px; border: 2px solid; border-radius: 3px; position: relative; margin-top: 3px; }
-.dot::after { content: ''; position: absolute; inset: 2px; border-radius: 50%; background: currentColor; }
-.dot.veg { color: var(--veg); }
-.dot.nonveg { color: var(--nonveg); }
-.diet-btn .dot { margin-top: 0; width: 12px; height: 12px; }
+.diet-mark { display: block; flex: none; width: 16px; height: 16px; margin-top: 2px; }
+.diet-mark.veg { color: var(--veg); }
+.diet-mark.nonveg { color: var(--nonveg); }
+.diet-btn .diet-mark { margin-top: 0; width: 14px; height: 14px; }
+.egg-label { margin: 3px 0 0; font-size: .7rem; color: #e7af88; }
 
 .empty { text-align: center; padding: 50px 0; color: var(--muted); }
 .fineprint { margin-top: 30px; color: var(--muted); font-size: .8rem; text-align: center; }

@@ -7,9 +7,21 @@ const motionPreference = () => window.matchMedia('(prefers-reduced-motion: reduc
 
 const catById = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
 
-function Dot({ veg }) {
+function DietMark({ veg, decorative = false }) {
   if (veg === null) return null;
-  return <i className={`dot ${veg ? 'veg' : 'nonveg'}`} title={veg ? 'Vegetarian' : 'Non-vegetarian'} />;
+  return (
+    <svg
+      className={`diet-mark ${veg ? 'veg' : 'nonveg'}`}
+      viewBox="0 0 16 16"
+      role={decorative ? undefined : 'img'}
+      aria-label={decorative ? undefined : veg ? 'Vegetarian' : 'Non-vegetarian'}
+      aria-hidden={decorative ? true : undefined}
+      focusable="false"
+    >
+      <rect x="1" y="1" width="14" height="14" fill="#fffaf0" stroke="currentColor" strokeWidth="2" />
+      {veg ? <circle cx="8" cy="8" r="4" fill="currentColor" /> : <path d="M8 3.6 12.4 11.2H3.6Z" fill="currentColor" />}
+    </svg>
+  );
 }
 
 function Price({ p }) {
@@ -165,8 +177,8 @@ export default function Menu() {
             </label>
             <div className="diet" role="group" aria-label="Diet filter">
               <button type="button" className={`diet-btn${diet === 'all' ? ' active' : ''}`} aria-pressed={diet === 'all'} onClick={() => setDiet('all')}>All</button>
-              <button type="button" className={`diet-btn${diet === 'veg' ? ' active' : ''}`} aria-pressed={diet === 'veg'} onClick={() => setDiet('veg')}><i className="dot veg" />Veg</button>
-              <button type="button" className={`diet-btn${diet === 'nonveg' ? ' active' : ''}`} aria-pressed={diet === 'nonveg'} onClick={() => setDiet('nonveg')}><i className="dot nonveg" />Non-Veg</button>
+              <button type="button" className={`diet-btn${diet === 'veg' ? ' active' : ''}`} aria-pressed={diet === 'veg'} onClick={() => setDiet('veg')}><DietMark veg decorative />Veg</button>
+              <button type="button" className={`diet-btn${diet === 'nonveg' ? ' active' : ''}`} aria-pressed={diet === 'nonveg'} onClick={() => setDiet('nonveg')}><DietMark veg={false} decorative />Non-Veg</button>
             </div>
           </div>
           <div className="chips" role="group" aria-label="Categories">
@@ -216,9 +228,10 @@ export default function Menu() {
                   {g.items.map((p) => (
                     <article className="card" key={p.id}>
                       <div className="card-main">
-                        <Dot veg={p.veg} />
+                        <DietMark veg={p.veg} />
                         <div>
                           <h4>{p.name}</h4>
+                          {p.containsEgg && <p className="egg-label">Contains egg</p>}
                           {p.unit && <p className="unit">{p.unit}</p>}
                         </div>
                       </div>

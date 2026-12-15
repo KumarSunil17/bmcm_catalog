@@ -81,10 +81,12 @@ export default function Menu() {
     previousFilters.current = { cat, diet };
     if ((previous.cat === cat && previous.diet === diet) || reduceMotion()) return;
 
-    const targets = [countRef.current, resultsRef.current?.querySelector('.cat-head')];
-    const animations = targets.flatMap((target) => target?.animate ? [target.animate(
-      [{ opacity: .62, transform: 'translateY(3px)' }, { opacity: 1, transform: 'translateY(0)' }],
-      { duration: 180, easing: 'ease-out' }
+    const results = resultsRef.current;
+    const cards = Array.from(results?.querySelectorAll('.card') ?? []).slice(0, 8);
+    const targets = [countRef.current, results?.querySelector('.cat-head'), ...cards].filter(Boolean);
+    const animations = targets.flatMap((target, i) => target.animate ? [target.animate(
+      [{ opacity: .35, translate: '0 9px' }, { opacity: 1, translate: '0 0' }],
+      { duration: 270, delay: Math.min(i * 22, 154), easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'backwards' }
     )] : []);
     return () => animations.forEach((animation) => animation.cancel());
   }, [cat, diet]);

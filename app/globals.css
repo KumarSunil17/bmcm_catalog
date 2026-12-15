@@ -209,3 +209,49 @@ h1, h2, h3, h4, h5 { margin: 0; font-family: var(--font-oswald), var(--font-popp
   * { transition: none !important; }
   .btn:hover, .btn:active, .chip:active, .diet-btn:active, .card:hover { transform: none; }
 }
+
+/* Featured dishes use existing catalog photography. */
+.hero { background: radial-gradient(680px 510px at 18% 20%, #443017, transparent 85%), radial-gradient(530px 440px at 89% 77%, #542015, transparent 88%), #19130f; }
+.hero-inner { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(28px, 5vw, 70px); }
+.hero-copy { text-align: left; }
+.hero-copy .hero-logo { width: 104px; height: 104px; margin-inline: 0; }
+.hero-copy .tagline { margin-inline: 0; }
+.hero-copy .cuisines, .hero-copy .hero-cta { justify-content: flex-start; }
+.showcase { min-width: 0; text-align: left; }
+.showcase-stage { aspect-ratio: 5 / 4; position: relative; overflow: hidden; isolation: isolate; border-radius: 26px 26px 10px 10px; background: #2e1e13; border: 1px solid #a76529; box-shadow: 0 16px 44px #0b05098c, 0 0 32px #ff9d0029; }
+.showcase-frame { position: absolute; inset: 0; opacity: 0; transition: opacity .5s ease; pointer-events: none; }
+.showcase-frame.is-current { opacity: 1; z-index: 1; }
+.showcase-frame img { width: 100%; height: 100%; object-fit: cover; }
+.showcase-frame::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, #170b04 2%, #190e07bf 29%, transparent 71%); }
+.showcase-caption { position: absolute; z-index: 1; inset: auto 7% 9%; text-shadow: 0 2px 12px #180a04; }
+.showcase-kicker { color: #ffce72; font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .19em; }
+.showcase-caption h2 { color: #fff7e7; font-size: clamp(2.2rem, 5vw, 4rem); line-height: 1.05; text-transform: uppercase; }
+.showcase-caption p { margin: 4px 0 0; color: #fff2da; font-size: .9rem; }
+.showcase-count { position: absolute; z-index: 2; top: 14px; right: 14px; color: #fff3de; background: #251407eb; border: 1px solid #f6bd745e; padding: 5px 10px; border-radius: 999px; font-size: .75rem; font-variant-numeric: tabular-nums; }
+.showcase-controls { display: flex; align-items: center; justify-content: center; gap: 6px; padding-top: 10px; }
+.showcase-controls button { font: inherit; color: #ffdd9b; background: #362313; border: 1px solid #a76529; cursor: pointer; border-radius: 999px; min-height: 44px; transition: background .18s ease, transform .18s ease; }
+.showcase-controls button:active { transform: scale(.92); }
+.showcase-controls button:hover { background: #684019; }
+.showcase-controls .showcase-arrow { width: 44px; font-size: 1.45rem; }
+.showcase-controls .showcase-play { padding-inline: 12px; margin-left: 4px; font-size: .75rem; min-width: 64px; }
+.showcase-dots { display: flex; align-items: center; }
+.showcase-controls .showcase-dot { display: grid; place-items: center; min-width: 38px; background: transparent; border: 0; }
+.showcase-dot::after { content: ''; width: 8px; height: 8px; border: 1px solid #ffe0a6; border-radius: 999px; transition: width .25s ease, background .25s ease; }
+.showcase-dot[aria-pressed="true"]::after { width: 22px; background: var(--gold); border-color: var(--gold); }
+@media (prefers-reduced-motion: no-preference) {
+  .showcase-frame.is-current img { animation: showcase-zoom .8s cubic-bezier(.22, 1, .36, 1) both; }
+  .showcase-frame.is-current .showcase-caption { animation: showcase-arrive .45s ease-out both; }
+  @keyframes showcase-zoom { from { transform: scale(1.07); } to { transform: scale(1); } }
+  @keyframes showcase-arrive { from { opacity: .15; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+}
+@media (max-width: 760px) {
+  .hero-inner { grid-template-columns: minmax(0, 1fr); gap: 25px; }
+  .hero-copy { text-align: center; }
+  .hero-copy .hero-logo, .hero-copy .tagline { margin-inline: auto; }
+  .hero-copy .cuisines, .hero-copy .hero-cta { justify-content: center; }
+  .showcase { width: min(100%, 440px); margin-inline: auto; }
+  .showcase-stage { aspect-ratio: 4 / 3; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .showcase-controls button:active { transform: none; }
+}

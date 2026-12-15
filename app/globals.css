@@ -56,8 +56,8 @@ h1, h2, h3, h4, h5 { margin: 0; font-family: var(--font-oswald), var(--font-popp
 .hero {
   position: relative; text-align: center; padding: 64px 20px 72px;
   background:
-    radial-gradient(900px 420px at 50% -10%, rgba(255, 184, 0, .20), transparent 70%),
-    radial-gradient(600px 300px at 90% 100%, rgba(214, 45, 32, .12), transparent 70%),
+    radial-gradient(900px 420px at 50% -10%, rgba(255, 184, 0, .26), transparent 70%),
+    radial-gradient(600px 300px at 90% 100%, rgba(214, 45, 32, .16), transparent 70%),
     var(--bg);
   border-bottom: 1px solid var(--line);
 }
@@ -171,7 +171,41 @@ h1, h2, h3, h4, h5 { margin: 0; font-family: var(--font-oswald), var(--font-popp
   .diet-btn { flex: 1; justify-content: center; }
   .cat-head h3 { font-size: 1.4rem; }
 }
+/* Catalog motion: short, local feedback without changing the layout. */
+.hero h1 span { text-shadow: 0 0 32px rgba(255, 184, 0, .2); }
+.hero-logo { filter: drop-shadow(0 10px 28px rgba(0, 0, 0, .6)) drop-shadow(0 0 18px rgba(255, 184, 0, .16)); }
+.btn { transition: transform .15s ease, background .15s ease, border-color .15s ease, box-shadow .18s ease; }
+.hero-cta .btn:not(.btn-ghost) { box-shadow: 0 4px 20px rgba(255, 184, 0, .17); }
+.search { transition: border-color .18s ease, box-shadow .18s ease; }
+.search:focus-within { box-shadow: 0 0 0 3px rgba(255, 184, 0, .16); }
+.diet-btn, .chip { transition: background .15s ease, color .15s ease, border-color .15s ease, transform .15s ease; }
+.btn:active, .chip:active, .diet-btn:active { transform: scale(.97); }
+:where(a, button):focus-visible { outline: 2px solid #ffdc82; outline-offset: 3px; }
+.chip:focus-visible, .diet-btn:focus-visible { outline-color: #fff0c9; outline-offset: -3px; }
+.chip.active:focus-visible, .diet-btn.active:focus-visible { outline-color: #1a1200; }
+
+.card { transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease; }
+.card:hover { border-color: var(--line); transform: none; }
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    border-color: rgba(255, 184, 0, .55);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .22);
+  }
+  .hero-cta .btn:not(.btn-ghost):hover { box-shadow: 0 6px 24px rgba(255, 184, 0, .29); }
+  .diet-btn:not(.active):hover { background: var(--line); color: var(--text); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-logo, .hero h1, .hero-cta { animation: hero-arrive .42s cubic-bezier(.22, 1, .36, 1) both; }
+  .hero h1 { animation-delay: .04s; }
+  .hero-cta { animation-delay: .08s; }
+  @keyframes hero-arrive {
+    from { opacity: .68; transform: translateY(7px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { transition: none !important; }
+  .btn:hover, .btn:active, .chip:active, .diet-btn:active, .card:hover { transform: none; }
 }

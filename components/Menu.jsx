@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES, CATEGORY_COUNTS, PRODUCTS } from '../lib/menu';
 
+const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 const catById = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
 
 function Dot({ veg }) {
@@ -31,7 +33,9 @@ export default function Menu() {
   const [diet, setDiet] = useState('all');
   const toolbarRef = useRef(null);
   const resultsRef = useRef(null);
-  const firstRender = useRef(true);
+  const previousCategory = useRef(cat);
+  const previousFilters = useRef({ cat, diet });
+  const countRef = useRef(null);
 
   const list = useMemo(() => {
     const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -61,18 +65,29 @@ export default function Menu() {
 
   // Scroll to the first product shown whenever the category changes.
   useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
+    if (previousCategory.current === cat) return;
+    previousCategory.current = cat;
     const results = resultsRef.current;
     const toolbar = toolbarRef.current;
     if (!results || !toolbar) return;
     const topbar = document.querySelector('.topbar');
     const stickyOffset = (topbar ? topbar.offsetHeight : 57) + toolbar.offsetHeight + 12;
     const top = results.getBoundingClientRect().top + window.scrollY - stickyOffset;
-    window.scrollTo({ top: Math.max(top, 0), behavior: 'smooth' });
+    window.scrollTo({ top: Math.max(top, 0), behavior: reduceMotion() ? 'instant' : 'smooth' });
   }, [cat]);
+
+  useEffect(() => {
+    const previous = previousFilters.current;
+    previousFilters.current = { cat, diet };
+    if ((previous.cat === cat && previous.diet === diet) || reduceMotion()) return;
+
+    const targets = [countRef.current, resultsRef.current?.querySelector('.cat-head')];
+    const animations = targets.flatMap((target) => target?.animate ? [target.animate(
+      [{ opacity: .62, transform: 'translateY(3px)' }, { opacity: 1, transform: 'translateY(0)' }],
+      { duration: 180, easing: 'ease-out' }
+    )] : []);
+    return () => animations.forEach((animation) => animation.cancel());
+  }, [cat, diet]);
 
   function pickCat(id) {
     setCat(id);
@@ -106,9 +121,9 @@ export default function Menu() {
               />
             </label>
             <div className="diet" role="group" aria-label="Diet filter">
-              <button type="button" className={`diet-btn${diet === 'all' ? ' active' : ''}`} onClick={() => setDiet('all')}>All</button>
-              <button type="button" className={`diet-btn${diet === 'veg' ? ' active' : ''}`} onClick={() => setDiet('veg')}><i className="dot veg" />Veg</button>
-              <button type="button" className={`diet-btn${diet === 'nonveg' ? ' active' : ''}`} onClick={() => setDiet('nonveg')}><i className="dot nonveg" />Non-Veg</button>
+              <button type="button" className={`diet-btn${diet === 'all' ? ' active' : ''}`} aria-pressed={diet === 'all'} onClick={() => setDiet('all')}>All</button>
+              <button type="button" className={`diet-btn${diet === 'veg' ? ' active' : ''}`} aria-pressed={diet === 'veg'} onClick={() => setDiet('veg')}><i className="dot veg" />Veg</button>
+              <button type="button" className={`diet-btn${diet === 'nonveg' ? ' active' : ''}`} aria-pressed={diet === 'nonveg'} onClick={() => setDiet('nonveg')}><i className="dot nonveg" />Non-Veg</button>
             </div>
           </div>
           <div className="chips" role="group" aria-label="Categories">
@@ -123,7 +138,7 @@ export default function Menu() {
                 aria-pressed={cat === c.id}
                 onClick={(e) => {
                   pickCat(c.id);
-                  e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+                  e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduceMotion() ? 'instant' : 'smooth' });
                 }}
               >
                 <span aria-hidden="true">{c.icon}</span> {c.name} <small>{CATEGORY_COUNTS[c.id]}</small>
@@ -132,7 +147,7 @@ export default function Menu() {
           </div>
         </div>
 
-        <p className="result-count" aria-live="polite">
+        <p className="result-count" ref={countRef} aria-live="polite">
           {list.length === PRODUCTS.length
             ? `Showing all ${PRODUCTS.length} dishes`
             : `Showing ${list.length} of ${PRODUCTS.length} dishes`}
